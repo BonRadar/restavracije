@@ -1,0 +1,233 @@
+openapi: 3.0.3
+info:
+  title: Restavracije API
+  description: Iskanje restavracij na bone v bližini dane lokacije.
+  version: 1.0.0
+  contact: 
+    name: Developer 02
+    email: lp76093@student.uni-lj.si
+servers:
+  - url: http://localhost:8080/v1
+    description: razvoj
+tags: 
+  - name: restaurants
+    description: Nearby restaurants
+  - name: admin
+    description: Uvoz podatkov
+
+
+paths:
+  /restaurants/nearby:
+    get:
+      operationId: getNearbyRestaurants
+      summary: Vrne nekaj najbližjih restavracij v okolici neke lokacije
+      tags: [restaurants]
+      parameters:
+        - name: lat
+          in: query
+          required: true
+          description: Zemljepisna širina
+          schema: {type: number, format: double, maximum: 90, minimum: -90}
+        - name: lon
+          in: query
+          required: true
+          description: Zemljepisna dolžina
+          schema: {type: number, format: double, maximum: 180, minimum: -180}
+        - name: radius
+          in: query
+          required: false
+          description: Največja razdalja okrog lokacije v metrih
+          schema: {type: integer, default: 1000, maximum: 3000, minimum: 1}
+        - $ref: '#/components/parameters/Limit'
+      responses:
+        "200":
+          description: Seznam najbližjih restavracij je bil uspešno vrnjen
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Restaurant'
+        "400":
+          $ref: '#/components/responses/BadRequest'
+        default:
+          $ref: '#/components/responses/UnexpectedError'
+
+  /restaurants/{id}:
+    get:
+      operationId: getRestaurantById
+      summary: Bolj podrobno opiše podatke o označeni restavraciji
+      tags: [restaurants]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: Id označene restavracije
+          schema: {type: string}
+      responses:
+        "200":
+          description: Restavracija z id-jem Id bolj podrobno
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RestaurantDetails'
+        "400":
+          $ref: '#/components/responses/BadRequest'
+        "404":
+          $ref: '#/components/responses/NotFound'
+        default:
+          $ref: '#/components/responses/UnexpectedError'
+
+  /admin/sync:
+    post:
+      operationId: startSync
+      summary: Zažene uvoz restavracij
+      tags: [admin]
+      responses:
+        "202":
+          description: Uvoz se je začel
+        "409":
+          $ref: '#/components/responses/Conflict'
+        default:  
+          $ref: '#/components/responses/UnexpectedError'
+    
+
+  /admin/sync/status:
+    get:
+      operationId: getSyncStatus
+      summary: Vrne stanje zadnjega uvoza
+      tags: [admin]
+      responses:
+        "200":
+          description: Stanje uvoza
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SyncStatus'
+        default:
+          $ref: '#/components/responses/UnexpectedError' 
+  
+  /restaurants:
+    get:
+      operationId: getAllRestaurants
+      summary: Vrne seznam vseh restavracij
+      tags: [restaurants]
+      parameters:
+        - name: city
+          in: query
+          required: false
+          description: Mesto kjer se nahaja
+          schema: {type: string}
+        - name: page
+          in: query
+          required: false
+          description: Stran seznama vseh restavracij
+          schema: {type: integer, default: 1, minimum: 1}
+        - $ref: '#/components/parameters/Limit'
+
+      responses:
+        "200":
+          description: Vse restavracije
+          content:
+           application/json:
+            schema:
+              type: array
+              items:
+                $ref: '#/components/schemas/Restaurant'
+        "400":
+          $ref: '#/components/responses/BadRequest'
+        default:
+          $ref: '#/components/responses/UnexpectedError'
+
+components:
+  schemas:
+    Restaurant:
+      type: object
+      required: [id,name,lat,lon,address]
+      properties:
+        id: {type: string}
+        name: {type: string}
+        address: {type: string}
+        lat: {type: number, format: double}
+        lon: {type: number, format: double}
+        distanceMeters: {type: number, format: double}
+        openingHours: {type: string}
+        price: {type: number, format: double}
+
+    RestaurantDetails:
+      type: object
+      required: [id,name,lat,lon,address]
+      properties:
+        id: {type: string}
+        name: {type: string}
+        address: {type: string}
+        lat: {type: number, format: double}
+        lon: {type: number, format: double}
+        city: {type: string}
+        openingHours: {type: string}
+        price: {type: number, format: double}
+        phone: {type: string}
+        menu: 
+          type: array
+          items: {type: string}
+        features:
+          type: array
+          items: {type: string}
+
+
+    SyncStatus:
+      type: object
+      required: [state]
+      properties:
+        state:
+          type: string
+          enum: [IDLE, RUNNING, FAILED]
+        startedAt: {type: string, format: date-time}
+        finishedAt: {type: string, format: date-time}
+        lastSuccessAt: {type: string, format: date-time}
+        restaurantCount: {type: integer}
+        errorMessage: {type: string}
+    Problem:
+      type: object
+      properties:
+        type: {type: string, format: uri-reference}
+        title: {type: string}
+        status: {type: integer}
+        detail: {type: string}
+        instance: {type: string, format: uri-reference} 
+      additionalProperties: true
+
+  responses:
+    BadRequest:
+      description: Nepravilno oblikovan zahtevek 
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+    UnexpectedError:
+      description: Nepričakovana napaka 
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'    
+    Conflict:
+      description: Konflikt s stanjem 
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem' 
+    NotFound:
+      description: Vir ni najden
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+  parameters:
+    Limit:
+     name: limit
+     in: query
+     required: false
+     description: Največje število vrnjenih rezultatov 
+     schema: {type: integer, maximum: 40, default: 15, minimum: 1}
+
+
