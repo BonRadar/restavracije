@@ -9,7 +9,13 @@
         </parent>
         <artifactId>persistence</artifactId>
         
-    
+    <dependencies>
+        <dependency>
+            <groupId>io.quarkus</groupId>
+            <artifactId>quarkus-arc</artifactId>
+        </dependency>
+    </dependencies>
+
     <build>
         <plugins>
             <plugin>
