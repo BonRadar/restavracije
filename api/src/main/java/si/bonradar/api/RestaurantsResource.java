@@ -4,12 +4,13 @@ import jakarta.inject.Inject;
 import jakarta.ws.rs.core.Response;
 import si.bonradar.restaurants.api.RestaurantsApi;
 import si.bonradar.restaurants.model.Restaurant;
-import si.bonradar.restaurants.model.RestaurantDetails;
 import si.bonradar.services.RestaurantNotFoundException;
 import jakarta.ws.rs.core.CacheControl;
 import jakarta.ws.rs.core.EntityTag;
 import jakarta.ws.rs.core.Context;
 import jakarta.ws.rs.core.Request;
+import si.bonradar.services.RestaurantService;
+import si.bonradar.services.RestaurantData;
 
 import java.util.List;
 

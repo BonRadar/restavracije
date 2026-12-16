@@ -5,9 +5,9 @@ import jakarta.ws.rs.core.Context;
 import jakarta.ws.rs.core.Response;
 import jakarta.ws.rs.core.UriInfo;
 import si.bonradar.restaurants.api.AdminApi;
-import si.bonradar.restaurants.model.SyncStatus;
 import jakarta.ws.rs.core.HttpHeaders;
 import si.bonradar.services.SyncService;
+import si.bonradar.services.SyncState;
 
 public class AdminResource implements AdminApi {
     
@@ -25,14 +25,13 @@ public class AdminResource implements AdminApi {
 
     @Override
     public Response getSyncStatus() {
-        SyncState s=syncService.getStatus();//mora biti syncstate
-        //in ne syncstatus ker je ta tip iz services pred pretvorbo 
+        SyncState s=syncService.getStatus();
         return Response.ok(mapper.toDto(s)).build();
     }
 
     @Override 
     public Response startSync() {
-        syncService.start();//ta mora throwat SyncAlreadyRunningExc
+        syncService.start();
         return Response.accepted()
                 .location(uriInfo.getBaseUriBuilder().path("admin/sync/status").build())
                 .header(HttpHeaders.RETRY_AFTER,5)

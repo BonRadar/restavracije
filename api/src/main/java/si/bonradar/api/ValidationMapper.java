@@ -28,22 +28,14 @@ public class ValidationMapper implements ExceptionMapper<ConstraintViolationExce
             })
             .sorted()
             .collect(Collectors.joining("; "));
-            //sorted da je vrstni red napak vedno enak
-            //collect zbere vse elemente toka in jih zlepi
-            //substring vzame od podanega stevila do konca,
-            //torej od prve pike do konca, to pa zato 
-            //da se znebimo java metode
-            //napaka je vrnjena tako getNearbyRestaurants.lat
 
         Problem p = new Problem()
                .type("/problems/validation-error")
                .title("Nepravilen zahtevek")
-               .status(400)
+               .status(422)
                .detail(detail)
                .instance(uriInfo.getRequestUri().getPath());
 
-        //ce uporabis samo getPath na uriInfo
-        //odreze v1 ker je relativen path 
         return Response.status(p.getStatus())
                 .type("application/problem+json")
                 .entity(p)

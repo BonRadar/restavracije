@@ -21,21 +21,10 @@ public class RestaurantNotFoundMapper implements ExceptionMapper<RestaurantNotFo
             .type("/problems/restaurant-not-found")
             .title("Restavracija ne obstaja")
             .status(404)
-            .detail(e.getMessage())// getMessage dedujes od runtimeexceptiona 
+            .detail(e.getMessage())
             .instance(uriInfo.getRequestUri().getPath());
 
 
-            //problem je telo odgovora response pa celoten http odgovor
-            /*HTTP/1.1 404 Not Found                        ← Response.status(...)
-            Content-Type: application/problem+json        ← Response ... .type(...)
-                
-            {                                             ← .entity(p)
-              "type": "/problems/restaurant-not-found",   ← Problem.type(...)
-              "title": "Restavracija ne obstaja",
-              "status": 404,                              ← Problem.status(...)
-              "detail": "Restavracija z id 42 ne obstaja.",
-              "instance": "/restaurants/42"
-            }*/
         return Response.status(p.getStatus())
                 .type("application/problem+json")
                 .entity(p)

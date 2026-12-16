@@ -4,6 +4,7 @@ import jakarta.enterprise.context.ApplicationScoped;
 import si.bonradar.restaurants.model.SyncStatus;
 import java.util.Date;
 import java.time.Instant;
+import si.bonradar.services.SyncState;
 
 @ApplicationScoped
 public class SyncApiMapper {

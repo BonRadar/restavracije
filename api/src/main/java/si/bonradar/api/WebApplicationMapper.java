@@ -7,27 +7,34 @@ import jakarta.ws.rs.core.UriInfo;
 import si.bonradar.restaurants.model.Problem;
 import jakarta.ws.rs.ext.Provider;
 import jakarta.ws.rs.ext.ExceptionMapper;
+import jakarta.ws.rs.NotFoundException;
 
 @Provider
 public class WebApplicationMapper implements ExceptionMapper<WebApplicationException> {
-    //ta pohandla napake za katere je kriv odjemalec in za njih ne vrne 500
-    //kar je dobro ker napaka odjemalca je 4xx
+
     @Context
     UriInfo uriInfo;
 
     @Override
     public Response toResponse(WebApplicationException e) {
         Response original=e.getResponse();
+        int status=original.getStatus();
+        String detail=e.getMessage();
+
+        if (e instanceof NotFoundException && e.getCause()!=null) {
+            status=400;
+            detail="Neveljavna vrednost parametra";
+        }
 
         Problem p=new Problem()
             .type("/problems/http-"+original.getStatus())
             .title(original.getStatusInfo().getReasonPhrase())
-            .status(original.getStatus())
-            .detail(e.getMessage())
+            .status(status)
+            .detail(detail)
             .instance(uriInfo.getRequestUri().getPath());
 
-        //from response ohrani glave izvirnega odgovora
         return Response.fromResponse(original)
+            .status(status)
             .type("application/problem+json")
             .entity(p)
             .build();

@@ -48,6 +48,8 @@ paths:
                 type: array
                 items:
                   $ref: '#/components/schemas/Restaurant'
+        "422":
+          $ref: '#/components/responses/InvalidInput'
         "400":
           $ref: '#/components/responses/BadRequest'
         default:
@@ -142,6 +144,8 @@ paths:
               type: array
               items:
                 $ref: '#/components/schemas/Restaurant'
+        "422":
+          $ref: '#/components/responses/InvalidInput'
         "400":
           $ref: '#/components/responses/BadRequest'
         default:
@@ -226,6 +230,12 @@ components:
             $ref: '#/components/schemas/Problem' 
     NotFound:
       description: Vir ni najden
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+    InvalidInput:
+      description: Neveljaven vnos
       content:
         application/problem+json:
           schema:
