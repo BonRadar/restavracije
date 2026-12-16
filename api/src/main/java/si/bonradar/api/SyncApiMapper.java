@@ -2,9 +2,10 @@ package si.bonradar.api;
 
 import jakarta.enterprise.context.ApplicationScoped;
 import si.bonradar.restaurants.model.SyncStatus;
+import si.bonradar.services.model.SyncState;
+
 import java.util.Date;
 import java.time.Instant;
-import si.bonradar.services.SyncState;
 
 @ApplicationScoped
 public class SyncApiMapper {

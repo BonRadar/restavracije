@@ -3,7 +3,7 @@ package si.bonradar.api;
 import jakarta.enterprise.context.ApplicationScoped;
 import si.bonradar.restaurants.model.Restaurant;
 import si.bonradar.restaurants.model.RestaurantDetails;
-import si.bonradar.services.RestaurantData;
+import si.bonradar.services.model.RestaurantData;
 
 @ApplicationScoped
 public class RestaurantApiMapper {

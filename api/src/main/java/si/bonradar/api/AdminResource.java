@@ -7,7 +7,7 @@ import jakarta.ws.rs.core.UriInfo;
 import si.bonradar.restaurants.api.AdminApi;
 import jakarta.ws.rs.core.HttpHeaders;
 import si.bonradar.services.SyncService;
-import si.bonradar.services.SyncState;
+import si.bonradar.services.model.SyncState;
 
 public class AdminResource implements AdminApi {
     

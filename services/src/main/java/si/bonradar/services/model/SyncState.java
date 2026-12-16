@@ -1,4 +1,4 @@
-package si.bonradar.services;
+package si.bonradar.services.model;
 
 import java.time.Instant;
 
