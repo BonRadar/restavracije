@@ -1,4 +1,4 @@
-openapi: 3.0.3
+openapi: 3.1.0
 info:
   title: Restavracije API
   description: Iskanje restavracij na bone v bližini dane lokacije.
@@ -67,10 +67,18 @@ paths:
       responses:
         "200":
           description: Restavracija z id-jem Id bolj podrobno
+          headers: 
+            ETag:
+              description: Verzija restavracije
+              schema: {type: string}
+            Cache-Control:
+              schema: {type: string}
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/RestaurantDetails'
+        "304":
+          description: Restavracija se ni spremenila
         "400":
           $ref: '#/components/responses/BadRequest'
         "404":
@@ -195,7 +203,7 @@ components:
         status: {type: integer}
         detail: {type: string}
         instance: {type: string, format: uri-reference} 
-      additionalProperties: true
+  
 
   responses:
     BadRequest:
