@@ -7,7 +7,7 @@ import jakarta.ws.rs.core.UriInfo;
 import jakarta.ws.rs.core.Response;
 
 import si.bonradar.restaurants.model.Problem;
-import si.bonradar.services.SyncAlreadyRunningException;
+import si.bonradar.services.exceptions.SyncAlreadyRunningException;
 
 @Provider
 public class SyncAlreadyRunningMapper implements ExceptionMapper<SyncAlreadyRunningException> {

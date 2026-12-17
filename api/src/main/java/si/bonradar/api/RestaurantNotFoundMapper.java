@@ -6,7 +6,7 @@ import jakarta.ws.rs.core.UriInfo;
 import jakarta.ws.rs.ext.ExceptionMapper;
 import jakarta.ws.rs.ext.Provider;
 import si.bonradar.restaurants.model.Problem;
-import si.bonradar.services.RestaurantNotFoundException;
+import si.bonradar.services.exceptions.RestaurantNotFoundException;
 
 
 @Provider
