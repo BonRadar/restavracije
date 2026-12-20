@@ -41,7 +41,7 @@ public class RestaurantServiceTest {
     @Test
     public void findById_returnsRestaurantWhenExists() {
         var e = entity("1",46.05,14.50);
-        when(repo.findById("1")).thenReturn(Optional.of(e));
+        when(repo.findByIdOptional("1")).thenReturn(Optional.of(e));
 
         Optional<RestaurantData> result=service.findById("1");
         assertTrue(result.isPresent());
@@ -50,7 +50,7 @@ public class RestaurantServiceTest {
 
     @Test
     public void findById_returnsEmptyWhenMissing() {
-        when(repo.findById("42")).thenReturn(Optional.empty());
+        when(repo.findByIdOptional("42")).thenReturn(Optional.empty());
         assertTrue(service.findById("42").isEmpty());
     }
 
@@ -70,7 +70,7 @@ public class RestaurantServiceTest {
     public void findNearby_includesOnlyRestaurantsWithinRadius() {
         var near=entity("near", 46.0510, 14.5060);   // ~ 100 m od središča
         var far=entity("far",  46.5547, 15.6459);   // Maribor
-        when(repo.findAll()).thenReturn(List.of(near, far));
+        when(repo.listAll()).thenReturn(List.of(near, far));
 
         List<NearbyRestaurant> result = service.findNearby(46.0511, 14.5051, 1000, 10);
 
@@ -82,7 +82,7 @@ public class RestaurantServiceTest {
     public void findNearby_skipsRestaurantsWithoutCoordinates() {
         var noCoords = entity("x", null, null);
         var ok = entity("ok", 46.0511, 14.5051);
-        when(repo.findAll()).thenReturn(List.of(noCoords, ok));
+        when(repo.listAll()).thenReturn(List.of(noCoords, ok));
 
         List<NearbyRestaurant> result = service.findNearby(46.0511, 14.5051, 1000, 10);
 
@@ -94,7 +94,7 @@ public class RestaurantServiceTest {
     public void findNearby_sortsByDistanceAscending() {
         var a = entity("a", 46.0600, 14.5051);  // dlje
         var b = entity("b", 46.0515, 14.5051);  // bliže
-        when(repo.findAll()).thenReturn(List.of(a, b));
+        when(repo.listAll()).thenReturn(List.of(a, b));
 
         List<NearbyRestaurant> result = service.findNearby(46.0511, 14.5051, 5000, 10);
 
@@ -107,7 +107,7 @@ public class RestaurantServiceTest {
         var e1 = entity("1", 46.0511, 14.5051);
         var e2 = entity("2", 46.0512, 14.5051);
         var e3 = entity("3", 46.0513, 14.5051);
-        when(repo.findAll()).thenReturn(List.of(e1, e2, e3));
+        when(repo.listAll()).thenReturn(List.of(e1, e2, e3));
 
         assertEquals(2, service.findNearby(46.0511, 14.5051, 5000, 2).size());
     }
@@ -116,7 +116,7 @@ public class RestaurantServiceTest {
     public void findNearby_computesApproximateDistance() {
         // Ljubljana → Maribor je približno 103,6 km zračne črte
         var mb = entity("mb", 46.5547, 15.6459);
-        when(repo.findAll()).thenReturn(List.of(mb));
+        when(repo.listAll()).thenReturn(List.of(mb));
 
         List<NearbyRestaurant> result = service.findNearby(46.0569, 14.5058, 200_000, 10);
 
@@ -125,7 +125,7 @@ public class RestaurantServiceTest {
 
     @Test
     public void findNearby_returnsEmptyWhenNoRestaurants() {
-        when(repo.findAll()).thenReturn(List.of());
+        when(repo.listAll()).thenReturn(List.of());
 
         assertTrue(service.findNearby(46.0, 14.5, 1000, 10).isEmpty());
     }
