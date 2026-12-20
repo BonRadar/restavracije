@@ -5,6 +5,7 @@ import jakarta.inject.Inject;
 import si.bonradar.services.model.NearbyRestaurant;
 import si.bonradar.services.model.RestaurantData;
 import si.bonradar.persistence.RestaurantRepository;
+import jakarta.transaction.Transactional;
 
 import java.util.List;
 import java.util.Optional;
@@ -22,14 +23,17 @@ public class RestaurantService {
         this.repo=repo;
     }
 
+
+    @Transactional
     public List<RestaurantData> findAll(String city, Integer page, Integer limit) {
         return repo.findAll(city,page,limit).stream()
                 .map(mapper::toRestaurantData)
                 .toList();
     }
 
+    @Transactional
     public List<NearbyRestaurant> findNearby(Double lat, Double lon, Integer radius, Integer limit) {
-        return repo.findAll().stream()
+        return repo.listAll().stream()
                 .map(mapper::toRestaurantData)
                 .filter(r -> r.lat()!=null && r.lon()!=null)
                 .map(r -> mapper.toNearbyRestaurant(r,distanceMeters(lat,lon,r.lat(),r.lon())))
@@ -39,8 +43,9 @@ public class RestaurantService {
                 .toList();   
     }   
 
+    @Transactional
     public Optional<RestaurantData> findById(String id) {
-        return repo.findById(id)
+        return repo.findByIdOptional(id)
             .map(mapper::toRestaurantData);
     }
 
