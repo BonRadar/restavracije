@@ -39,3 +39,7 @@ CREATE TABLE features (
 --changeset lovro:4
 CREATE INDEX idx_restaurant_city ON restaurant (city);
 --rollback DROP INDEX idx_restaurant_city
+
+--changeset lovro:5
+ALTER TABLE restaurant ALTER COLUMN phone TYPE VARCHAR(100);
+--rollback ALTER TABLE restaurant ALTER COLUMN phone TYPE VARCHAR(30)
