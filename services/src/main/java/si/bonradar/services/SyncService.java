@@ -7,6 +7,7 @@ import si.bonradar.services.exceptions.SyncAlreadyRunningException;
 import si.bonradar.services.model.SyncState;
 import io.quarkus.narayana.jta.QuarkusTransaction;
 import si.bonradar.persistence.*;
+import io.quarkus.logging.Log;
 
 import java.time.Instant;
 import java.util.List;
@@ -49,6 +50,7 @@ public class SyncService {
             Instant now = Instant.now();               
             state = new SyncState(SyncState.State.IDLE, started, now, now, count, null);
         } catch (Exception e) {                 
+            Log.error("Import failed",e);
             state = new SyncState(SyncState.State.FAILED, started, Instant.now(),
                     state.lastSuccessAt(), state.restaurantCount(), e.getMessage());
         }
