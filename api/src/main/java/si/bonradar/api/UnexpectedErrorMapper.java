@@ -5,6 +5,7 @@ import jakarta.ws.rs.core.Response;
 import jakarta.ws.rs.core.UriInfo;
 import jakarta.ws.rs.ext.ExceptionMapper;
 import jakarta.ws.rs.ext.Provider;
+import io.quarkus.logging.Log;
 
 import si.bonradar.restaurants.model.Problem;
 
@@ -20,9 +21,10 @@ public class UnexpectedErrorMapper implements ExceptionMapper<Exception> {
             .type("/problems/unexpected-error")
             .title("Nepričakovana napaka")
             .status(500)
-            .detail(e.getMessage())
+            .detail("Prišlo je do nepričakovane napake")
             .instance(uriInfo.getRequestUri().getPath());
 
+        Log.error("Unexpected error",e);
         return Response.status(p.getStatus())
                 .type("application/problem+json")
                 .entity(p)
