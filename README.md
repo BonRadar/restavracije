@@ -1,66 +1,102 @@
-# restavracije
+# Restavracije
 
-This project uses Quarkus, the Supersonic Subatomic Java Framework.
+Mikrostoritev sistema BonRadar za restavracije, ki sprejemajo študentske bone. Podatke uvaža s spletne strani študentska prehrana, jih hrani v bazi PostgreSQL in ponuja prek REST API-ja:
 
-If you want to learn more about Quarkus, please visit its website: <https://quarkus.io/>.
+- seznam vseh restavracij, po želji filtriran po mestu,
+- najbližje restavracije okrog dane lokacije,
+- podrobnosti posamezne restavracije,
+- ročni in periodični uvoz podatkov.
 
-## Running the application in dev mode
+Zgrajena je v Javi 25 in Quarkusu, razdeljena na module `api`, `services` in `persistence`.
 
-You can run your application in dev mode that enables live coding using:
+## Predpogoji
 
-```shell script
-./mvnw compile quarkus:dev
+- JDK 25 (Eclipse Temurin)
+- Docker
+- za Kubernetes še `kind` in `kubectl`
+
+Mavena ni treba namestiti: `./mvnw` ob prvem zagonu sam prenese ustrezno različico.
+
+## Razvojni način
+
+```bash
+./mvnw quarkus:dev
 ```
 
-> **_NOTE:_**  Quarkus now ships with a Dev UI, which is available in dev mode only at <http://localhost:8080/q/dev/>.
+Docker mora teči, ker Quarkus bazo PostgreSQL zažene sam (Dev Services).
+Ni ga potrebno ročno zaganjati, saj ga Quarkus zažene sam ob ./mvnw quarkus:dev ali ./mvnw verify. Shemo pripravi Liquibase ob zagonu.
 
-## Packaging and running the application
+Baza je na začetku prazna. Uvoz zaženeš ročno in preveriš njegovo stanje:
 
-The application can be packaged using:
-
-```shell script
-./mvnw package
+```bash
+curl -X POST http://localhost:8080/v1/admin/sync
+curl http://localhost:8080/v1/admin/sync/status
 ```
 
-It produces the `quarkus-run.jar` file in the `target/quarkus-app/` directory.
-Be aware that it’s not an _über-jar_ as the dependencies are copied into the `target/quarkus-app/lib/` directory.
+Dokler v bazi ni nobene restavracije, `/q/health/ready` vrača `503`.
 
-The application is now runnable using `java -jar target/quarkus-app/quarkus-run.jar`.
+## Testi
 
-If you want to build an _über-jar_, execute the following command:
-
-```shell script
-./mvnw package -Dquarkus.package.jar.type=uber-jar
+```bash
+./mvnw verify
 ```
 
-The application, packaged as an _über-jar_, is now runnable using `java -jar target/*-runner.jar`.
+Za teste mora teči Docker.
 
-## Creating a native executable
+## Docker Compose
 
-You can create a native executable using:
-
-```shell script
-./mvnw package -Dnative
+```bash
+cp .env.example .env    # v .env nastavi svoje geslo
+docker compose up -d --build
 ```
 
-Or, if you don't have GraalVM installed, you can run the native executable build in a container using:
+Compose zažene bazo in storitev na vratih 8080. Periodični uvoz je vklopljen, zato se baza po zagonu napolni sama.
 
-```shell script
-./mvnw package -Dnative -Dquarkus.native.container-build=true
+Ustavitev: `docker compose down`.
+
+## Kubernetes (kind)
+
+```bash
+kind create cluster --name prpo
+docker build -t restavracije:1.0.0 .
+kind load docker-image restavracije:1.0.0 --name prpo
+kubectl create secret generic bonradar-secret --from-literal=DB_PASSWORD=<geslo>
+kubectl apply -f k8s/
+kubectl get pods
+kubectl port-forward service/restavracije 8080:8080
 ```
 
-You can then execute your native executable with: `./target/restavracije-1.0.0-SNAPSHOT-runner`
+Pod storitve je pripravljen (`1/1 READY`), ko se konča prvi uvoz.
 
-If you want to learn more about building native executables, please consult <https://quarkus.io/guides/maven-tooling>.
+## Naslovi
 
-## Related Guides
+| Naslov | Vsebina |
+|---|---|
+| <http://localhost:8080/q/swagger-ui> | Swagger UI (samo v razvojnem načinu) |
+| <http://localhost:8080/q/openapi> | OpenAPI pogodba |
+| <http://localhost:8080/q/health/live> | ali storitev teče |
+| <http://localhost:8080/q/health/ready> | ali je pripravljena na promet (baza in uvoženi podatki) |
 
-- REST Jackson ([guide](https://quarkus.io/guides/rest#json-serialisation)): Jackson serialization support for Quarkus REST. This extension is not compatible with the quarkus-resteasy extension, or any of the extensions that depend on it
+## API
 
-## Provided Code
+| Metoda | Pot | Namen |
+|---|---|---|
+| GET | `/v1/restaurants?city=&page=&limit=` | seznam restavracij |
+| GET | `/v1/restaurants/nearby?lat=&lon=&radius=&limit=` | najbližje restavracije |
+| GET | `/v1/restaurants/{id}` | podrobnosti restavracije (z `ETag`) |
+| POST | `/v1/admin/sync` | zagon uvoza |
+| GET | `/v1/admin/sync/status` | stanje uvoza |
 
-### REST
+Celotna pogodba je v [openapi.yaml](api/src/main/resources/META-INF/openapi.yaml). Napake so v obliki Problem Details (RFC 9457).
 
-Easily start your REST Web Services
+## Okoljske spremenljivke
 
-[Related guide section...](https://quarkus.io/guides/getting-started-reactive#reactive-jax-rs-resources)
+| Spremenljivka | Pomen | Privzeto |
+|---|---|---|
+| `DB_URL` | JDBC naslov baze | obvezno izven razvojnega načina |
+| `DB_USER` | uporabnik baze | obvezno izven razvojnega načina |
+| `DB_PASSWORD` | geslo baze | obvezno izven razvojnega načina |
+| `DB_NAME` | ime baze (samo Docker Compose) | v `.env.example` |
+| `CORS_ORIGINS` | dovoljeni izvori za brskalnik | `http://localhost:4200` |
+| `BONRADAR_SYNC_SCHEDULED_ENABLED` | vklop periodičnega uvoza | `false` |
+| `BONRADAR_SYNC_INTERVAL` | interval periodičnega uvoza | `24h` |
