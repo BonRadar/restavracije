@@ -6,13 +6,14 @@ data:
   DB_URL: jdbc:postgresql://db:5432/restavracije
   DB_USER: restavracije
   CORS_ORIGINS: http://localhost:4200
+  BONRADAR_SYNC_SCHEDULED_ENABLED: "true"
 ---
 apiVersion: apps/v1
 kind: Deployment
 metadata:
   name: restavracije
 spec:
-  replicas: 2
+  replicas: 1
   selector:
     matchLabels: {app: restavracije}
   template:
