@@ -16,3 +16,18 @@ jobs:
                 java-version: '25'
                 cache: maven
             - run: ./mvnw -B verify
+    contract:
+        runs-on: ubuntu-latest
+        steps: 
+            - uses: actions/checkout@v4
+            - name: Lint OpenAPI
+              run: npx --yes @stoplight/spectral-cli@6 lint api/src/main/resources/META-INF/openapi.yaml -r .spectral.yaml
+            - name: Fetch base branch
+              run: git fetch --depth=1 origin ${{ github.base_ref }}
+            - name: Check breaking changes
+              uses: oasdiff/oasdiff-action/breaking@v0
+              with: 
+                base: 'origin/${{ github.base_ref }}:api/src/main/resources/META-INF/openapi.yaml'
+                revision: 'HEAD:api/src/main/resources/META-INF/openapi.yaml'
+                fail-on: ERR
+                review: false
