@@ -60,4 +60,10 @@ public class RestaurantService {
                 *Math.pow(Math.sin(dLon/2),2);
         return 2*r*Math.asin(Math.sqrt(a));
     }
+
+    //za lasten health check 
+    @Transactional
+    public long count() {
+        return repo.count();
+    }
 }
